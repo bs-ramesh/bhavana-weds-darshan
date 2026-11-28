@@ -3,6 +3,7 @@ import { AnimatePresence } from "framer-motion";
 import EnvelopeIntro from "./components/EnvelopeIntro";
 import SaveTheDate from "./components/SaveTheDate";
 import MainInvitation from "./components/MainInvitation";
+import CelebrationFooter from "./components/CelebrationFooter";
 import MusicToggle from "./components/MusicToggle";
 
 export default function App() {
@@ -47,12 +48,13 @@ export default function App() {
       </AnimatePresence>
 
       {isOpened && (
-        <main>
+        <main className="pb-24">
           <SaveTheDate />
           <MainInvitation />
         </main>
       )}
 
+      {isOpened && <CelebrationFooter />}
       {isOpened && <MusicToggle isPlaying={isPlaying} onToggle={toggleMusic} />}
     </div>
   );
