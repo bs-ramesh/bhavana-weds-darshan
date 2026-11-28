@@ -1,122 +1,70 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import { weddingConfig } from "./data/weddingConfig";
+import EnvelopeIntro from "./components/EnvelopeIntro";
+import MusicToggle from "./components/MusicToggle";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [isOpened, setIsOpened] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef(null);
+
+  const bgmSrc = `${import.meta.env.BASE_URL}audio/bgm.mp3`;
+  const { couple, displayDate, city } = weddingConfig;
+
+  const handleOpen = () => {
+    setIsOpened(true);
+
+    // Must trigger play() directly inside the user click event for mobile browsers
+    if (audioRef.current) {
+      audioRef.current.volume = 0.4;
+      audioRef.current
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    }
+  };
+
+  const toggleMusic = () => {
+    if (!audioRef.current) return;
+
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+    <div className={!isOpened ? "h-screen overflow-hidden" : "min-h-screen bg-ivory"}>
+      {/* Persistent audio element */}
+      <audio ref={audioRef} src={bgmSrc} loop preload="auto" />
+
+      {/* Welcome envelope overlay */}
+      <AnimatePresence>
+        {!isOpened && <EnvelopeIntro onOpen={handleOpen} />}
+      </AnimatePresence>
+
+      {/* Main invitation content (we will expand this next) */}
+      <main className="min-h-screen flex items-center justify-center p-6 bg-ivory">
+        <div className="max-w-md w-full text-center border border-gold/40 rounded-2xl p-10 shadow-sm bg-white/70">
+          <p className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">
+            {couple.tagline}
           </p>
+          <h1 className="font-script text-6xl text-maroon my-4">
+            {couple.bride} &amp; {couple.groom}
+          </h1>
+          <p className="font-serif text-lg text-ink">{displayDate}</p>
+          <p className="text-sm text-ink/70 mt-1">{city}</p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      </main>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {/* Floating mute/unmute button appears after opening */}
+      {isOpened && <MusicToggle isPlaying={isPlaying} onToggle={toggleMusic} />}
+    </div>
+  );
 }
-
-export default App

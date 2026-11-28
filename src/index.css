@@ -1,1 +1,22 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ivory: #FDFBF7;
+  --color-maroon: #6B1D2A;
+  --color-gold: #C99A49;
+  --color-ink: #2C2220;
+
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
